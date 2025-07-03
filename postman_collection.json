@@ -1,0 +1,260 @@
+{
+  "info": {
+    "name": "Secure File Sharing System",
+    "description": "API collection for secure file sharing system with role-based access",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "ops_token",
+      "value": ""
+    },
+    {
+      "key": "client_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Ops User Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('ops_token', response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ops@example.com\",\n  \"password\": \"opspassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/ops/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "ops", "login"]
+            }
+          }
+        },
+        {
+          "name": "Client User Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"client@example.com\",\n  \"password\": \"clientpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/client/signup",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "client", "signup"]
+            }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/auth/verify-email?token=VERIFICATION_TOKEN_HERE",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "verify-email"],
+              "query": [
+                {
+                  "key": "token",
+                  "value": "VERIFICATION_TOKEN_HERE",
+                  "description": "Replace with actual verification token from signup response"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client User Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.collectionVariables.set('client_token', response.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"client@example.com\",\n  \"password\": \"clientpassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/client/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "client", "login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "File Operations",
+      "item": [
+        {
+          "name": "Upload File (Ops Only)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{ops_token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "path/to/your/file.pptx",
+                  "description": "Upload a .pptx, .docx, or .xlsx file"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/files/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "files", "upload"]
+            }
+          }
+        },
+        {
+          "name": "List All Files (Client Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/files/list",
+              "host": ["{{base_url}}"],
+              "path": ["api", "files", "list"]
+            }
+          }
+        },
+        {
+          "name": "Get Download URL (Client Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/files/download/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "files", "download", "1"],
+              "variable": [
+                {
+                  "key": "file_id",
+                  "value": "1",
+                  "description": "Replace with actual file ID"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Secure Download (Client Only)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/files/secure-download/DOWNLOAD_TOKEN_HERE",
+              "host": ["{{base_url}}"],
+              "path": ["api", "files", "secure-download", "DOWNLOAD_TOKEN_HERE"],
+              "variable": [
+                {
+                  "key": "token",
+                  "value": "DOWNLOAD_TOKEN_HERE",
+                  "description": "Replace with actual download token from get download URL response"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "API Info",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
