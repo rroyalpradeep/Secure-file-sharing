@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, status, UploadFile, File as FastAPIFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse as DownloadFileResponse
 from sqlalchemy.orm import Session
 from typing import List
 from app.database import get_db, User, File
@@ -132,7 +132,7 @@ async def secure_download(
         )
     
     # Return file
-    return FileResponse(
+    return DownloadFileResponse(
         path=file.file_path,
         filename=file.original_filename,
         media_type='application/octet-stream'
